@@ -2,6 +2,7 @@ package service
 
 import (
 	"database/sql"
+	"payment-service/delivery/messaging/producer"
 	"payment-service/internal/dto"
 	"payment-service/internal/entity"
 	"payment-service/internal/repository"
@@ -23,14 +24,16 @@ type paymentService struct {
 	validation        *validator.Validate
 	paymentGateway    gateway.PaymentGateway
 	paymentSepository repository.PaymentRepository
+	paymentProducer   producer.PaymentProducer
 }
 
-func NewPaymentService(logger *logrus.Logger, validation *validator.Validate, paymentGateway gateway.PaymentGateway, paymentSepository repository.PaymentRepository) PaymentService {
+func NewPaymentService(logger *logrus.Logger, validation *validator.Validate, paymentGateway gateway.PaymentGateway, paymentSepository repository.PaymentRepository, paymentProducer producer.PaymentProducer) PaymentService {
 	return &paymentService{
 		logger:            logger,
 		validation:        validation,
 		paymentGateway:    paymentGateway,
 		paymentSepository: paymentSepository,
+		paymentProducer:   paymentProducer,
 	}
 }
 func (s *paymentService) CreateTransaction(request dto.PaymentAddRequest) (*dto.PaymentResponse, error) {
@@ -61,6 +64,17 @@ func (s *paymentService) UpdateTransaction(request dto.MidtransNotification) err
 			s.logger.WithError(err).Error("failed to update transaction by order id")
 			return err
 		}
+		go func() {
+			data := &dto.PaymentEventPublish{
+				OrderID:           request.OrderID,
+				TransactionStatus: request.TransactionStatus,
+			}
+			err := s.paymentProducer.PublishToPaymentExchange(*data)
+			if err != nil {
+				s.logger.WithError(err).Error("failed to publish to payment exchange")
+				return
+			}
+		}()
 	}
 	return nil
 }

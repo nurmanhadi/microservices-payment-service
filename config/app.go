@@ -1,6 +1,7 @@
 package config
 
 import (
+	"payment-service/delivery/messaging/producer"
 	"payment-service/delivery/rest/handler"
 	"payment-service/delivery/rest/routes"
 	"payment-service/internal/repository"
@@ -25,6 +26,9 @@ type DependenciesConfig struct {
 }
 
 func Setup(deps *DependenciesConfig) {
+	// broker
+	paymentProd := producer.NewPaymentProducer(deps.Ch)
+
 	// gateway
 	paymentGate := gateway.NewPaymentGateway(deps.Client)
 
@@ -32,7 +36,7 @@ func Setup(deps *DependenciesConfig) {
 	paymentRepo := repository.NewPaymentRepository(deps.DB)
 
 	// service
-	paymentServ := service.NewPaymentService(deps.Logger, deps.Validation, paymentGate, paymentRepo)
+	paymentServ := service.NewPaymentService(deps.Logger, deps.Validation, paymentGate, paymentRepo, paymentProd)
 
 	// handler
 	paymentHand := handler.NewPaymentHandler(paymentServ)

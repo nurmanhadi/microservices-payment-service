@@ -33,10 +33,7 @@ type brokerConfig struct {
 		Payment string
 	}
 	RouteKey struct {
-		PaymentCreated string
-	}
-	Queue struct {
-		PaymentConsumer string
+		PaymentUpdated string
 	}
 }
 type envConfig struct {
@@ -76,11 +73,8 @@ func Setup() {
 		Exchange: struct{ Payment string }{
 			Payment: os.Getenv("BROKER_EXCHANGE_PAYMENT"),
 		},
-		RouteKey: struct{ PaymentCreated string }{
-			PaymentCreated: os.Getenv("BROCKER_ROUTE_PAYMENT_CREATED"),
-		},
-		Queue: struct{ PaymentConsumer string }{
-			PaymentConsumer: os.Getenv("BROKER_QUEUE_PAYMENT"),
+		RouteKey: struct{ PaymentUpdated string }{
+			PaymentUpdated: os.Getenv("BROCKER_ROUTE_PAYMENT_UPDATED"),
 		},
 	}
 	CONF.DB = envDB

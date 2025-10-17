@@ -18,12 +18,17 @@ import (
 func main() {
 	env.Setup()
 	db := database.NewSql()
+	defer db.Close()
+	conn, ch := config.NewBroker()
+	defer conn.Close()
+	defer ch.Close()
 	logger := config.NewLogger()
 	validation := config.NewValidator()
 	client := config.NewPaymentGateway()
 	r := config.NewRouter()
 	config.Setup(&config.DependenciesConfig{
 		DB:         db,
+		Ch:         ch,
 		Logger:     logger,
 		Validation: validation,
 		Router:     r,
