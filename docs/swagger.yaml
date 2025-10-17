@@ -1,0 +1,113 @@
+definitions:
+  dto.MidtransNotification:
+    properties:
+      currency:
+        type: string
+      fraud_status:
+        type: string
+      gross_amount:
+        type: string
+      merchant_id:
+        type: string
+      order_id:
+        type: string
+      payment_type:
+        type: string
+      settlement_time:
+        type: string
+      signature_key:
+        type: string
+      status_code:
+        type: string
+      status_message:
+        type: string
+      transaction_id:
+        type: string
+      transaction_status:
+        type: string
+      transaction_time:
+        type: string
+    type: object
+  dto.PaymentAddRequest:
+    properties:
+      order_id:
+        type: string
+      payment_method:
+        type: string
+      total_amount:
+        type: integer
+    required:
+    - order_id
+    - payment_method
+    - total_amount
+    type: object
+info:
+  contact: {}
+paths:
+  /payments:
+    post:
+      consumes:
+      - application/json
+      description: this endpoint create transaction for syncronous microservice
+      parameters:
+      - description: Payment add request
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PaymentAddRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+        "400":
+          description: Bad Request
+      summary: Create a new Transaction
+      tags:
+      - Payments
+  /payments/{order-id}:
+    get:
+      consumes:
+      - application/json
+      description: Get transaction by order id for microservices
+      parameters:
+      - description: Order id
+        in: path
+        name: order-id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+      summary: Get transaction by order id
+      tags:
+      - Payments
+  /payments/update:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint for Midtrans will send HTTP notifications for successful,
+        failed and more payment statuses
+      parameters:
+      - description: Midtrans Notification
+        in: body
+        name: payment
+        required: true
+        schema:
+          $ref: '#/definitions/dto.MidtransNotification'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+      summary: Update Transaction
+      tags:
+      - Payments
+swagger: "2.0"
